@@ -1,0 +1,58 @@
+# Use-case registry — fixed schema version 1.
+version: 1
+
+use_cases:
+  - id: diagram-lookup
+    name: Find and explain one diagram/view
+    triggers: ["show steering agent design", "show intent resolver", "show cross-agent orchestration", "show pattern 5 HR", "show external agent route"]
+    required_inputs: [diagram_id_or_unique_design_name]
+    sources:
+      - repo: ai-diagrams
+        paths: [catalog/diagrams.yaml, selected-diagram-source-and-sidecar-only]
+    selection:
+      exact_diagram_id_preferred: true
+      match_unique_title_or_alias: true
+      pattern_with_multiple_views: ask_which_view
+      read_unselected_diagrams: false
+      return_all_for_one_view_request: false
+    output_sections: [selected-pattern-diagram-title-status-path, purpose, flow, components, caveats]
+    save: never
+
+  - id: adr-design-review
+    name: Review one ADR against one design view
+    triggers: ["review ADR against steering agent design", "compare ADR with diagram", "architecture design review"]
+    required_inputs: [adr_reference, diagram_id_or_unique_design_name, review_question]
+    sources:
+      - repo: ca-home
+        paths: [ADR/instructions.md, contracts/evidence-contract.md]
+      - repo: ai-diagrams
+        paths: [catalog/diagrams.yaml, selected-diagram-source-and-sidecar-only]
+      - repo: "<implementation-repos-explicitly-provided-by-user>"
+        paths: ["<explicitly scoped paths; optional>"]
+    selection:
+      ambiguous_match: ask_user
+      read_unselected_diagrams: false
+    output_sections: [scope-and-sources, decision-summary, supported-alignment, conflicts-and-gaps, assumptions, open-questions, recommendation, limitations]
+    save: ask
+
+  - id: team-summary
+    name: Summarize team information from approved Confluence source
+    triggers: ["summarize team structure", "who owns this area", "team information"]
+    required_inputs: [confluence_page_reference]
+    sources: [{external: confluence}]
+    rules:
+      source_must_be_accessible_or_supplied: true
+      copy_content_to_repository: false
+      infer_reporting_lines_or_roles: false
+    output_sections: [summary, source-url, access-date, limitations]
+    save: never
+
+  # Template: add a stable use-case ID; keep selection and required inputs explicit.
+  # - id: <kebab-case-id>
+  #   name: <short verb phrase>
+  #   triggers: []
+  #   required_inputs: []
+  #   sources: []
+  #   selection: {}
+  #   output_sections: []
+  #   save: ask

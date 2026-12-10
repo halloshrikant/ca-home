@@ -1,0 +1,77 @@
+# Repository registry — fixed schema version 1.
+# Add one record per verified repository. Long prose belongs in contracts/*.md.
+version: 1
+
+field_guide:
+  type: "control-plane | architecture-source | application | data | workspace | external-source | tool"
+  tier: "core | supporting | optional; workflow importance, not production criticality"
+  agent: "Agent role for this repo, not a model/provider name"
+  owns: "Authoritative artifacts maintained by this repo"
+  consumes: "Artifacts consumed from other repos/systems"
+  triggers: "Use-case IDs; phrase triggers live in use-cases.yaml"
+  contracts: "Markdown contracts governing interactions"
+  specs: "Schemas/specifications used or produced"
+  depends_on: "Repository workflow dependencies, not runtime calls"
+  calls: "Actual runtime API/service calls only; [] for documentation repos"
+
+repositories:
+  - id: ca-home
+    name: ca-home
+    url: https://github.com/halloshrikant/ca-home
+    purpose: Central repository map, use-case routing, contracts, and agent workflows.
+    type: control-plane
+    tier: core
+    agent: architecture-coordinator
+    owns: [repository-registry, use-case-routing, cross-repository-contracts, workflow-instructions]
+    consumes: [ai-diagrams.catalog, ADR-owner-sources, approved-team-Confluence-page]
+    triggers: [diagram-lookup, adr-design-review, team-summary]
+    contracts: [contracts/repository-contract.md, contracts/diagram-contract.md, contracts/evidence-contract.md]
+    specs: [registry/repos.yaml, registry/use-cases.yaml]
+    depends_on: [ai-diagrams]
+    calls: []
+
+  - id: ai-diagrams
+    name: ai-diagrams
+    url: https://github.com/halloshrikant/ai-diagrams
+    purpose: Architect-owned diagram files, metadata sidecars, and pattern/diagram catalog.
+    type: architecture-source
+    tier: core
+    agent: diagram-catalog-reader
+    owns: [diagram-files, diagram-metadata, pattern-and-diagram-catalog]
+    consumes: []
+    triggers: [diagram-lookup, adr-design-review]
+    contracts: [contracts/diagram-contract.md]
+    specs: [catalog/diagrams.yaml, specs/diagram-record.md]
+    depends_on: []
+    calls: []
+
+  - id: workspace-demo
+    name: workspace-demo
+    url: https://github.com/halloshrikant/workspace-demo
+    purpose: VS Code multi-root workspace and local setup instructions.
+    type: workspace
+    tier: supporting
+    agent: workspace-setup
+    owns: [vscode-workspace-file, local-setup-guide]
+    consumes: [ca-home, ai-diagrams]
+    triggers: []
+    contracts: []
+    specs: [colleague-assist.code-workspace]
+    depends_on: [ca-home, ai-diagrams]
+    calls: []
+
+  # Template: copy, replace every placeholder, and verify URL/ownership.
+  # - id: <lowercase-kebab-id>
+  #   name: <repo-name>
+  #   url: <https-url>
+  #   purpose: <one sentence>
+  #   type: application
+  #   tier: core
+  #   agent: implementation-context-reader
+  #   owns: []
+  #   consumes: []
+  #   triggers: []
+  #   contracts: []
+  #   specs: []
+  #   depends_on: []
+  #   calls: []
